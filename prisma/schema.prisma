@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model SiteSettings {
+  id                    String   @id @default("default")
+  businessName          String   @default("AJ AZEEM JABBAR CHICKEN MUTTON STALL")
+  shortName             String   @default("AJ AZEEM JABBAR")
+  tagline               String   @default("FRESHNESS. QUALITY. TRUST.")
+  address               String   @default("Road, Balaji Nagar, Salamangalam, Tamil Nadu 601301, India")
+  phone                 String   @default("+91 96008 91616")
+  whatsapp              String   @default("+91 96008 91616")
+  hoursWeekday          String   @default("Monday–Saturday: 7:00 AM–8:30 PM")
+  hoursSunday           String   @default("Sunday: 6:00 AM–8:30 PM")
+  halalVerified         Boolean  @default(false)
+  halalBadgeText        String   @default("100% HALAL")
+  halalVerificationNote String   @default("Halal compliance badge is displayed upon business verification in Admin Settings.")
+  heroHeadline          String   @default("FRESH MEAT. HONEST QUALITY. TRUSTED SERVICE.")
+  heroSubheadline       String   @default("Your trusted destination for quality chicken and traditional நாட்டுக்கோழி.")
+  aboutStory            String   @default("Serving Salamangalam and surrounding communities from Balaji Nagar with daily-sourced poultry, traditional நாட்டுக்கோழி, and fresh mutton prepared to order.")
+  upiId                 String   @default("")
+  upiMerchantName       String   @default("AJ Azeem Jabbar Stall")
+  codEnabled            Boolean  @default(true)
+  upiEnabled            Boolean  @default(true)
+  gatewayEnabled        Boolean  @default(false)
+  ga4MeasurementId      String   @default("")
+  updatedAt             DateTime @updatedAt
+}
+
+model Product {
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  name              String
+  tamilName         String   @default("")
+  category          String   // CHICKEN | NATTUKOZHI | MUTTON
+  description       String
+  tamilDescription  String   @default("")
+  pricePerKg        Float?   // Null when admin sets daily rate on confirmation (e.g., நாட்டுக்கோழி)
+  stockKg           Float    @default(50)
+  lowStockThreshold Float    @default(10)
+  isAvailable       Boolean  @default(true)
+  isFeatured        Boolean  @default(false)
+  imageUrl          String
+  prepStylesJson    String   @default("[]")
+  weightOptionsJson String   @default("[0.5, 1, 1.5, 2, 5]")
+  sortOrder         Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model WholesaleTier {
+  id                  String    @id @default(cuid())
+  category            String    // CHICKEN | NATTUKOZHI | MUTTON
+  minKg               Float
+  pricePerKg          Float?
+  discountPercent     Float?
+  deliveryCharge      Float     @default(0)
+  specialCustomerNote String    @default("")
+  bulkOfferLabel      String    @default("")
+  validUntil          DateTime?
+  isActive            Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+model WholesaleEnquiry {
+  id               String   @id @default(cuid())
+  referenceCode    String   @unique
+  customerName     String
+  businessName     String
+  mobile           String
+  whatsapp         String
+  category         String
+  requiredKg       Float
+  quotedPricePerKg Float?
+  estimatedTotal   Float?
+  deliveryLocation String
+  preferredDate    String
+  notes            String   @default("")
+  status           String   @default("NEW") // NEW | QUOTED | CONFIRMED | COMPLETED | CANCELLED
+  adminNotes       String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model DeliveryZone {
+  id              String  @id @default(cuid())
+  pinCode         String  @unique
+  areaName        String
+  deliveryCharge  Float   @default(30)
+  freeAboveAmount Float?
+  estimatedWindow String  @default("Same-day stall dispatch window")
+  isServiceable   Boolean @default(true)
+}
+
+model DeliverySlot {
+  id         String  @id @default(cuid())
+  label      String
+  timeRange  String
+  cutoffNote String  @default("")
+  maxOrders  Int     @default(25)
+  isActive   Boolean @default(true)
+  sortOrder  Int     @default(0)
+}
+
+model Offer {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  title          String
+  description    String
+  discountType   String    // PERCENT | FLAT
+  discountValue  Float
+  minOrderAmount Float     @default(0)
+  category       String?
+  validUntil     DateTime?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+}
+
+model Order {
+  id                   String           @id @default(cuid())
+  orderNumber          String           @unique
+  customerName         String
+  mobile               String
+  address              String
+  landmark             String           @default("")
+  pinCode              String
+  deliveryInstructions String           @default("")
+  deliverySlotLabel    String
+  paymentMethod        String           // COD | UPI | RAZORPAY
+  paymentStatus        String           @default("PENDING") // PENDING | PENDING_VERIFICATION | VERIFIED | FAILED
+  paymentReference     String           @default("")
+  razorpayOrderId      String           @default("")
+  subtotal             Float
+  deliveryCharge       Float
+  discountAmount       Float            @default(0)
+  offerCode            String           @default("")
+  totalAmount          Float
+  status               String           @default("ORDER_RECEIVED")
+  items                OrderItem[]
+  statusLogs           OrderStatusLog[]
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  orderId     String
+  order       Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  productName String
+  category    String
+  prepStyle   String
+  weightKg    Float
+  quantity    Int
+  pricePerKg  Float
+  lineTotal   Float
+}
+
+model OrderStatusLog {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String   @default("")
+  updatedBy String   @default("system")
+  createdAt DateTime @default(now())
+}
+
+model CustomerEnquiry {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  topic     String
+  message   String
+  status    String   @default("OPEN") // OPEN | RESPONDED | CLOSED
+  createdAt DateTime @default(now())
+}
+
+model CustomerReview {
+  id           String   @id @default(cuid())
+  customerName String
+  location     String   @default("")
+  orderNumber  String   @default("")
+  rating       Int
+  comment      String
+  category     String   @default("CHICKEN")
+  status       String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  createdAt    DateTime @default(now())
+}
+
+model FaqItem {
+  id            String  @id @default(cuid())
+  question      String
+  tamilQuestion String  @default("")
+  answer        String
+  sortOrder     Int     @default(0)
+  isActive      Boolean @default(true)
+}
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  eventType   String   // PAGE_VIEW | ADD_TO_CART | CHECKOUT_STARTED | ORDER_COMPLETED | WHOLESALE_ENQUIRY
+  sessionId   String   @default("")
+  productSlug String   @default("")
+  category    String   @default("")
+  value       Float?
+  createdAt   DateTime @default(now())
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("MANAGER") // SUPER_ADMIN | MANAGER | DISPATCH
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
