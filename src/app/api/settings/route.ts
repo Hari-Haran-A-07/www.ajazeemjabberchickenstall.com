@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
+import { DEFAULT_SETTINGS } from "@/lib/store-data";
 
 export async function GET() {
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: "default" },
-  });
-  return NextResponse.json({ settings });
+  try {
+    const settings = await prisma.siteSettings.findUnique({
+      where: { id: "default" },
+    });
+    return NextResponse.json({ settings: settings ?? DEFAULT_SETTINGS });
+  } catch {
+    return NextResponse.json({ settings: DEFAULT_SETTINGS });
+  }
 }
 
 export async function PATCH(request: Request) {

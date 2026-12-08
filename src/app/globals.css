@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 :root {
+  --font-space-grotesk: "Space Grotesk";
+  --font-inter: "Inter";
+  --font-noto-tamil: "Noto Sans Tamil";
+
   --bg-ground: #080808;
   --bg-surface: #151515;
   --bg-surface-elevated: #1d1d1d;

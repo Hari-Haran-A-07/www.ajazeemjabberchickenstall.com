@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { getSiteSettings } from "@/lib/store-data";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
@@ -11,22 +11,7 @@ export const metadata = {
 };
 
 export default async function AboutPage() {
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: "default" },
-  });
-
-  const s = settings ?? {
-    businessName: "AJ AZEEM JABBAR CHICKEN MUTTON STALL",
-    address: "Road, Balaji Nagar, Salamangalam, Tamil Nadu 601301, India",
-    phone: "+91 96008 91616",
-    whatsapp: "+91 96008 91616",
-    hoursWeekday: "Monday–Saturday: 7:00 AM–8:30 PM",
-    hoursSunday: "Sunday: 6:00 AM–8:30 PM",
-    halalVerified: false,
-    halalBadgeText: "100% HALAL",
-    aboutStory:
-      "Operating from Balaji Nagar in Salamangalam, Tamil Nadu, AJ Azeem Jabbar Chicken Mutton Stall prepares daily-sourced chicken, traditional நாட்டுக்கோழி, and fresh mutton cuts to order.",
-  };
+  const s = await getSiteSettings();
 
   return (
     <div className="min-h-screen bg-[#080808] text-[#F8F6F1]">

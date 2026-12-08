@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
+import { FALLBACK_PRODUCTS } from "@/lib/store-data";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -13,12 +14,20 @@ export async function GET(request: Request) {
   if (featured === "true") where.isFeatured = true;
   if (!includeUnavailable) where.isAvailable = true;
 
-  const products = await prisma.product.findMany({
-    where,
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-  });
-
-  return NextResponse.json({ products });
+  try {
+    const products = await prisma.product.findMany({
+      where,
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+    return NextResponse.json({ products });
+  } catch {
+    const filtered = FALLBACK_PRODUCTS.filter((p) => {
+      if (category && p.category !== category.toUpperCase()) return false;
+      if (featured === "true" && !p.isFeatured) return false;
+      return true;
+    });
+    return NextResponse.json({ products: filtered });
+  }
 }
 
 export async function POST(request: Request) {

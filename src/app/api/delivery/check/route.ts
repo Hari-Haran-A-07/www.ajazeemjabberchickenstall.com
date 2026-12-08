@@ -1,27 +1,37 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { FALLBACK_SLOTS, FALLBACK_ZONES } from "@/lib/store-data";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const pinCode = String(searchParams.get("pin") || "").trim();
   const subtotal = Number(searchParams.get("subtotal") || 0);
 
-  const slots = await prisma.deliverySlot.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: "asc" },
-  });
+  let slots = FALLBACK_SLOTS;
+  let zones = FALLBACK_ZONES;
+  let zone = null;
 
-  if (!pinCode) {
-    const zones = await prisma.deliveryZone.findMany({
-      where: { isServiceable: true },
-      orderBy: { pinCode: "asc" },
+  try {
+    slots = await prisma.deliverySlot.findMany({
+      where: { isActive: true },
+      orderBy: { sortOrder: "asc" },
     });
-    return NextResponse.json({ zones, slots, zone: null });
+    if (!pinCode) {
+      zones = await prisma.deliveryZone.findMany({
+        where: { isServiceable: true },
+        orderBy: { pinCode: "asc" },
+      });
+      return NextResponse.json({ zones, slots, zone: null });
+    }
+    zone = await prisma.deliveryZone.findUnique({ where: { pinCode } });
+  } catch {
+    if (!pinCode) return NextResponse.json({ zones, slots, zone: null });
+    zone = FALLBACK_ZONES.find((z) => z.pinCode === pinCode) ?? null;
   }
 
-  const zone = await prisma.deliveryZone.findUnique({
-    where: { pinCode },
-  });
+  if (!pinCode) {
+    return NextResponse.json({ zones, slots, zone: null });
+  }
 
   if (!zone || !zone.isServiceable) {
     return NextResponse.json({

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { FALLBACK_PRODUCTS } from "@/lib/store-data";
 
 /**
  * Dynamic wholesale pricing engine:
@@ -11,24 +12,31 @@ export async function GET(request: Request) {
   const category = String(searchParams.get("category") || "CHICKEN").toUpperCase();
   const kg = Math.max(1, Number(searchParams.get("kg") || 10));
 
-  const retailProduct = await prisma.product.findFirst({
-    where: { category, isAvailable: true },
-    orderBy: { sortOrder: "asc" },
-  });
-  const retailPricePerKg = retailProduct?.pricePerKg ?? null;
+  let retailPricePerKg: number | null =
+    FALLBACK_PRODUCTS.find((p) => p.category === category)?.pricePerKg ?? null;
+  let matchedTier = null;
 
-  const now = new Date();
-  const tiers = await prisma.wholesaleTier.findMany({
-    where: {
-      category,
-      isActive: true,
-      minKg: { lte: kg },
-      OR: [{ validUntil: null }, { validUntil: { gte: now } }],
-    },
-    orderBy: { minKg: "desc" },
-  });
+  try {
+    const retailProduct = await prisma.product.findFirst({
+      where: { category, isAvailable: true },
+      orderBy: { sortOrder: "asc" },
+    });
+    retailPricePerKg = retailProduct?.pricePerKg ?? null;
 
-  const matchedTier = tiers[0] ?? null;
+    const now = new Date();
+    const tiers = await prisma.wholesaleTier.findMany({
+      where: {
+        category,
+        isActive: true,
+        minKg: { lte: kg },
+        OR: [{ validUntil: null }, { validUntil: { gte: now } }],
+      },
+      orderBy: { minKg: "desc" },
+    });
+    matchedTier = tiers[0] ?? null;
+  } catch {
+    matchedTier = null;
+  }
 
   let effectivePricePerKg: number | null = null;
   if (matchedTier) {

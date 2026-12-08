@@ -1,5 +1,5 @@
 import React from "react";
-import { prisma } from "@/lib/prisma";
+import { getSiteSettings } from "@/lib/store-data";
 import { TrackClient } from "@/components/delivery/TrackClient";
 
 export const dynamic = "force-dynamic";
@@ -14,24 +14,11 @@ export default async function TrackPage({
   searchParams: Promise<{ orderNumber?: string; mobile?: string }>;
 }) {
   const params = await searchParams;
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: "default" },
-  });
-
-  const fallbackSettings = settings ?? {
-    businessName: "AJ AZEEM JABBAR CHICKEN MUTTON STALL",
-    address: "Road, Balaji Nagar, Salamangalam, Tamil Nadu 601301, India",
-    phone: "+91 96008 91616",
-    whatsapp: "+91 96008 91616",
-    hoursWeekday: "Monday–Saturday: 7:00 AM–8:30 PM",
-    hoursSunday: "Sunday: 6:00 AM–8:30 PM",
-    halalVerified: false,
-    halalBadgeText: "100% HALAL",
-  };
+  const settings = await getSiteSettings();
 
   return (
     <TrackClient
-      settings={fallbackSettings}
+      settings={settings}
       initialOrderNumber={params.orderNumber || ""}
       initialMobile={params.mobile || ""}
     />
