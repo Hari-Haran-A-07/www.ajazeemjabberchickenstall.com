@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
@@ -17,6 +17,15 @@ export function CartDrawer() {
     subtotal,
     totalKg,
   } = useCart();
+
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeDrawer();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isDrawerOpen, closeDrawer]);
 
   return (
     <AnimatePresence>
@@ -38,6 +47,8 @@ export function CartDrawer() {
             exit={{ x: "100%" }}
             transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             className="fixed top-0 right-0 bottom-0 z-[100] flex w-full max-w-md flex-col border-l border-[#F8F6F1]/15 bg-[#080808] text-[#F8F6F1]"
+            role="dialog"
+            aria-modal="true"
             aria-label="Shopping Cart"
           >
             <div className="flex items-center justify-between border-b border-[#F8F6F1]/10 px-6 py-5">

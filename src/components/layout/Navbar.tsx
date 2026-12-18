@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ShoppingBag, Volume2, VolumeX, Play } from "lucide-react";
@@ -22,6 +22,15 @@ export function Navbar({ variant = "dark" }: { variant?: "dark" | "earth" }) {
   const { navigateWithTransition, isMuted, toggleMute, replayIntro } =
     useCinematicTransition();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   const bgClass = variant === "earth" ? "bg-[#23160E]/95" : "bg-[#080808]/95";
 
@@ -125,6 +134,8 @@ export function Navbar({ variant = "dark" }: { variant?: "dark" | "earth" }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             className="border border-[#F8F6F1]/20 p-1.5 text-[#F8F6F1] lg:hidden sm:p-2"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-primary-nav"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -133,7 +144,10 @@ export function Navbar({ variant = "dark" }: { variant?: "dark" | "earth" }) {
 
       {/* Mobile Menu Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[#F8F6F1]/10 bg-[#080808] px-5 py-6 lg:hidden">
+        <div
+          id="mobile-primary-nav"
+          className="border-t border-[#F8F6F1]/10 bg-[#080808] px-5 py-6 lg:hidden"
+        >
           <div className="flex flex-col gap-4">
             {NAV_ITEMS.map((item) => (
               <Link
