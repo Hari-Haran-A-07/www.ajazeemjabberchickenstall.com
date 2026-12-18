@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
+import {
+  clampPositiveNumber,
+  isValidIndianMobile,
+  normalizeIndianMobile,
+  sanitizeText,
+} from "@/lib/validation";
 
 export async function GET() {
   const session = await getAdminSession();
@@ -16,26 +22,32 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const customerName = String(body.customerName || "").trim();
-    const businessName = String(body.businessName || "").trim();
-    const mobile = String(body.mobile || "").trim();
-    const whatsapp = String(body.whatsapp || mobile).trim();
-    const category = String(body.category || "CHICKEN").toUpperCase();
-    const requiredKg = Number(body.requiredKg || 0);
-    const deliveryLocation = String(body.deliveryLocation || "").trim();
-    const preferredDate = String(body.preferredDate || "").trim();
-    const notes = String(body.notes || "").trim();
+    const customerName = sanitizeText(body.customerName, 120);
+    const businessName = sanitizeText(body.businessName, 160);
+    const mobileRaw = sanitizeText(body.mobile, 20);
+    const mobile = normalizeIndianMobile(mobileRaw);
+    const whatsapp = normalizeIndianMobile(
+      sanitizeText(body.whatsapp || mobileRaw, 20)
+    );
+    const category = sanitizeText(body.category || "CHICKEN", 32).toUpperCase();
+    const requiredKg = clampPositiveNumber(body.requiredKg, 1, 10000);
+    const deliveryLocation = sanitizeText(body.deliveryLocation, 200);
+    const preferredDate = sanitizeText(body.preferredDate, 32);
+    const notes = sanitizeText(body.notes, 500);
 
     if (
       !customerName ||
       !businessName ||
-      !mobile ||
+      !isValidIndianMobile(mobileRaw) ||
       !deliveryLocation ||
       !preferredDate ||
-      requiredKg <= 0
+      requiredKg === null
     ) {
       return NextResponse.json(
-        { error: "Please complete all required wholesale enquiry fields." },
+        {
+          error:
+            "Please provide valid contact details, 10-digit mobile number, location, date, and positive quantity (kg).",
+        },
         { status: 400 }
       );
     }

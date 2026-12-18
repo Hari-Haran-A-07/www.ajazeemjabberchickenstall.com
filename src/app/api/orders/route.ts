@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
+import {
+  clampPositiveNumber,
+  isValidIndianMobile,
+  isValidPinCode,
+  normalizeIndianMobile,
+  normalizePinCode,
+  sanitizeText,
+} from "@/lib/validation";
 
 interface IncomingOrderItem {
   productId: string;
@@ -29,29 +37,33 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const customerName = String(body.customerName || "").trim();
-    const mobile = String(body.mobile || "").trim();
-    const address = String(body.address || "").trim();
-    const landmark = String(body.landmark || "").trim();
-    const pinCode = String(body.pinCode || "").trim();
-    const deliveryInstructions = String(body.deliveryInstructions || "").trim();
-    const deliverySlotLabel = String(body.deliverySlotLabel || "").trim();
+    const customerName = sanitizeText(body.customerName, 120);
+    const mobileRaw = sanitizeText(body.mobile, 20);
+    const mobile = normalizeIndianMobile(mobileRaw);
+    const address = sanitizeText(body.address, 300);
+    const landmark = sanitizeText(body.landmark, 160);
+    const pinCode = normalizePinCode(String(body.pinCode || ""));
+    const deliveryInstructions = sanitizeText(body.deliveryInstructions, 300);
+    const deliverySlotLabel = sanitizeText(body.deliverySlotLabel, 120);
     const paymentMethod = String(body.paymentMethod || "COD").toUpperCase();
-    const paymentReference = String(body.paymentReference || "").trim();
-    const offerCode = String(body.offerCode || "").trim().toUpperCase();
+    const paymentReference = sanitizeText(body.paymentReference, 64);
+    const offerCode = sanitizeText(body.offerCode, 32).toUpperCase();
     const itemsInput = (body.items || []) as IncomingOrderItem[];
 
     if (
       !customerName ||
-      !mobile ||
+      !isValidIndianMobile(mobileRaw) ||
       !address ||
-      !pinCode ||
+      !isValidPinCode(pinCode) ||
       !deliverySlotLabel ||
       !Array.isArray(itemsInput) ||
       itemsInput.length === 0
     ) {
       return NextResponse.json(
-        { error: "Customer details, delivery slot, and cart items are required." },
+        {
+          error:
+            "Please provide a valid name, 10-digit Indian mobile number, address, 6-digit PIN code, delivery slot, and cart items.",
+        },
         { status: 400 }
       );
     }
@@ -125,9 +137,16 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
-      const weightKg = Number(item.weightKg);
-      const quantity = Math.max(1, Math.round(Number(item.quantity)));
-      const totalKgNeeded = weightKg * quantity;
+      const weightKg = clampPositiveNumber(item.weightKg, 0.25, 250);
+      const quantity = clampPositiveNumber(item.quantity, 1, 100);
+      if (weightKg === null || quantity === null) {
+        return NextResponse.json(
+          { error: "Invalid weight or pack quantity specified." },
+          { status: 400 }
+        );
+      }
+      const roundedQty = Math.round(quantity);
+      const totalKgNeeded = weightKg * roundedQty;
       if (product.stockKg < totalKgNeeded) {
         return NextResponse.json(
           {
@@ -142,9 +161,9 @@ export async function POST(request: Request) {
         productId: product.id,
         productName: product.name,
         category: product.category,
-        prepStyle: String(item.prepStyle || "Standard Cut"),
+        prepStyle: sanitizeText(item.prepStyle || "Standard Cut", 80),
         weightKg,
-        quantity,
+        quantity: roundedQty,
         pricePerKg: product.pricePerKg,
         lineTotal,
         totalKgNeeded,
