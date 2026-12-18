@@ -51,6 +51,9 @@ model Product {
   sortOrder         Int      @default(0)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+
+  @@index([category, isAvailable])
+  @@index([isFeatured, sortOrder])
 }
 
 model WholesaleTier {
@@ -86,6 +89,8 @@ model WholesaleEnquiry {
   adminNotes       String   @default("")
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+
+  @@index([status, category])
 }
 
 model DeliveryZone {
@@ -146,6 +151,9 @@ model Order {
   statusLogs           OrderStatusLog[]
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([mobile])
 }
 
 model OrderItem {
@@ -192,6 +200,8 @@ model CustomerReview {
   category     String   @default("CHICKEN")
   status       String   @default("PENDING") // PENDING | APPROVED | REJECTED
   createdAt    DateTime @default(now())
+
+  @@index([status, createdAt])
 }
 
 model FaqItem {
@@ -211,6 +221,8 @@ model AnalyticsEvent {
   category    String   @default("")
   value       Float?
   createdAt   DateTime @default(now())
+
+  @@index([eventType, createdAt])
 }
 
 model AdminUser {
