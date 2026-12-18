@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Search, MessageCircle, Check } from "lucide-react";
+import { Search, MessageCircle, Check, Printer } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer, type FooterSettings } from "@/components/layout/Footer";
 import { formatInr, formatWeight, ORDER_STATUS_LABELS, ORDER_STATUS_STEPS } from "@/lib/format";
@@ -230,7 +230,7 @@ export function TrackClient({
               </div>
             </div>
 
-            <div className="border-t border-[#F8F6F1]/10 pt-5">
+            <div className="flex flex-wrap gap-3 border-t border-[#F8F6F1]/10 pt-5 print:hidden">
               <a
                 href={buildWhatsAppUrl(
                   buildOrderAssistMessage(order.orderNumber, order.mobile),
@@ -243,6 +243,14 @@ export function TrackClient({
                 <MessageCircle className="h-4 w-4" />
                 <span>Ask Stall Desk on WhatsApp</span>
               </a>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 border border-[#F8F6F1]/25 px-5 py-3 text-xs font-semibold text-[#F8F6F1] transition hover:border-[#C99B55]"
+              >
+                <Printer className="h-4 w-4 text-[#C99B55]" />
+                <span>Print Order Receipt</span>
+              </button>
             </div>
           </div>
         )}
