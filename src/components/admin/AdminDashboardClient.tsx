@@ -940,7 +940,6 @@ export function AdminDashboardClient() {
                   ))}
                 </tbody>
               </table>
-              </div>
             </div>
           )}
 

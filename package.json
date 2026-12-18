@@ -8,6 +8,7 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "next lint",
+    "test:unit": "tsx scripts/verify-core.ts",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts"
   },
