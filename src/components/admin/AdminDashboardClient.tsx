@@ -25,9 +25,11 @@ import {
   Menu,
   X,
   RefreshCw,
+  Download,
 } from "lucide-react";
 import { formatInr, ORDER_STATUS_LABELS, ORDER_STATUS_STEPS } from "@/lib/format";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildCsvContent, downloadCsvFile } from "@/lib/csv";
 
 type ModuleKey =
   | "overview"
@@ -938,12 +940,60 @@ export function AdminDashboardClient() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
 
           {/* 06. RETAIL ORDERS */}
           {activeModule === "retail-orders" && (
             <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-[#888888] tabular-nums">
+                  {data.orders.length} total order(s)
+                </p>
+                {data.orders.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const csv = buildCsvContent(
+                        [
+                          "Order Number",
+                          "Customer Name",
+                          "Mobile",
+                          "PIN Code",
+                          "Delivery Slot",
+                          "Payment Method",
+                          "Payment Status",
+                          "Order Status",
+                          "Total (INR)",
+                          "Created At",
+                        ],
+                        data.orders.map((o) => [
+                          o.orderNumber,
+                          o.customerName,
+                          o.mobile,
+                          o.pinCode,
+                          o.deliverySlotLabel,
+                          o.paymentMethod,
+                          o.paymentStatus,
+                          o.status,
+                          o.totalAmount,
+                          o.createdAt,
+                        ])
+                      );
+                      downloadCsvFile(
+                        `aj-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+                        csv
+                      );
+                      showToast("Orders CSV exported.");
+                    }}
+                    className="inline-flex items-center gap-1.5 border border-[#C99B55]/50 bg-[#151515] px-3 py-1.5 text-xs font-semibold text-[#C99B55] hover:bg-[#C99B55] hover:text-[#080808]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Export Orders CSV</span>
+                  </button>
+                )}
+              </div>
               {data.orders.length === 0 ? (
                 <div className="border border-[#F8F6F1]/10 bg-[#151515] p-8 text-sm text-[#888888]">
                   No retail orders placed yet. Orders completed through `/checkout`
@@ -1244,7 +1294,47 @@ export function AdminDashboardClient() {
 
           {/* 08. CUSTOMER MANAGEMENT */}
           {activeModule === "customers" && (
-            <div className="border border-[#F8F6F1]/10 bg-[#151515]">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-[#888888] tabular-nums">
+                  {data.customers.length} customer record(s)
+                </p>
+                {data.customers.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const csv = buildCsvContent(
+                        [
+                          "Customer Name",
+                          "Mobile",
+                          "Area / PIN",
+                          "Retail Orders",
+                          "Wholesale Enquiries",
+                          "Total Spend (INR)",
+                        ],
+                        data.customers.map((c) => [
+                          c.name,
+                          c.mobile,
+                          c.pinCode,
+                          c.retailOrders,
+                          c.wholesaleEnquiries,
+                          c.totalSpent,
+                        ])
+                      );
+                      downloadCsvFile(
+                        `aj-customers-${new Date().toISOString().slice(0, 10)}.csv`,
+                        csv
+                      );
+                      showToast("Customers CSV exported.");
+                    }}
+                    className="inline-flex items-center gap-1.5 border border-[#C99B55]/50 bg-[#151515] px-3 py-1.5 text-xs font-semibold text-[#C99B55] hover:bg-[#C99B55] hover:text-[#080808]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Export Customers CSV</span>
+                  </button>
+                )}
+              </div>
+              <div className="border border-[#F8F6F1]/10 bg-[#151515]">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-[#F8F6F1]/10 text-xs text-[#888888]">
                   <tr>
@@ -1281,6 +1371,7 @@ export function AdminDashboardClient() {
                   )}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
 
