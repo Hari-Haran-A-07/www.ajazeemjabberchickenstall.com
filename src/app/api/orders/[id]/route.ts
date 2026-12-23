@@ -14,14 +14,14 @@ const VALID_STATUSES = [
 
 export async function PATCH(
   request: Request,
-  context: { params: Promise<{ id: string }> }
+  context: { params: { id: string } }
 ) {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
-    const { id } = await context.params;
+    const { id } = context.params;
     const body = await request.json();
     const data: Record<string, unknown> = {};
 

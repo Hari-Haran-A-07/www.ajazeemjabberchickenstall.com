@@ -74,7 +74,7 @@ export function verifySessionToken(token: string | undefined): AdminSession | nu
 }
 
 export async function getAdminSession(): Promise<AdminSession | null> {
-  const cookieStore = await cookies();
+  const cookieStore = cookies();
   const raw = cookieStore.get(COOKIE_NAME)?.value;
   return verifySessionToken(raw);
 }

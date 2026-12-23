@@ -3,7 +3,7 @@
 Enterprise meat retail, traditional **நாட்டுக்கோழி**, wholesale automation, home delivery, and 15-module administration platform built for **AJ AZEEM JABBAR CHICKEN MUTTON STALL**, Salamangalam, Tamil Nadu 601301.
 
 ## Tech Stack
-- **Frontend**: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, GSAP ScrollTrigger, Framer Motion, Lucide Icons
+- **Frontend**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS v4, GSAP ScrollTrigger, Framer Motion, Lucide Icons
 - **Backend**: Next.js API Route Handlers (REST) with server-side validation, security headers, and CSV exports
 - **Database**: Prisma ORM (SQLite for local development; PostgreSQL-ready for Vercel / cloud deployment)
 

@@ -11,16 +11,15 @@ export const metadata = {
 export default async function TrackPage({
   searchParams,
 }: {
-  searchParams: Promise<{ orderNumber?: string; mobile?: string }>;
+  searchParams: { orderNumber?: string; mobile?: string };
 }) {
-  const params = await searchParams;
   const settings = await getSiteSettings();
 
   return (
     <TrackClient
       settings={settings}
-      initialOrderNumber={params.orderNumber || ""}
-      initialMobile={params.mobile || ""}
+      initialOrderNumber={searchParams.orderNumber || ""}
+      initialMobile={searchParams.mobile || ""}
     />
   );
 }

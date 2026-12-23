@@ -13,9 +13,8 @@ export const metadata = {
 export default async function WholesalePage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; kg?: string }>;
+  searchParams: { category?: string; kg?: string };
 }) {
-  const params = await searchParams;
   const [settings, tiers] = await Promise.all([
     getSiteSettings(),
     getWholesaleTiersSafe(),
@@ -29,9 +28,9 @@ export default async function WholesalePage({
         validUntil: t.validUntil ? t.validUntil.toISOString() : null,
       }))}
       initialCategory={
-        params.category ? params.category.toUpperCase() : "CHICKEN"
+        searchParams.category ? searchParams.category.toUpperCase() : "CHICKEN"
       }
-      initialKg={params.kg ? Number(params.kg) || 25 : 25}
+      initialKg={searchParams.kg ? Number(searchParams.kg) || 25 : 25}
     />
   );
 }
